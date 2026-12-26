@@ -1,0 +1,1 @@
+Hola {{ full_name }}, tu perfil fue validado en SUNEDU para la comunidad {{ group_name }} de LAEC. Ingresa aquí con este mismo número y el admin aprobará tu acceso: {{ group_invite_link }}

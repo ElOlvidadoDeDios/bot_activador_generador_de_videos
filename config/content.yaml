@@ -1,0 +1,68 @@
+# =============================================================================
+# Configuración del Generador Diario de Contenido LAEC (TikTok + WhatsApp)
+# =============================================================================
+
+brand:
+  name: "LAEC — Comunidad de la Construcción AI"
+  short_tag: "@LAEC.Construccion"
+  watermark: "LAEC | Plantel Profesional Técnico"
+  community_invite_cta: "Únete a nuestra comunidad de ingenieros en el enlace del perfil"
+  primary_color_hex: "#1B4332"
+  accent_color_hex: "#F59E0B"
+  dark_bg_hex: "#0B1120"
+
+radar:
+  # Consultas enfocadas en Perú (obras públicas, normativa, infraestructura, BIM)
+  queries:
+    - "ingeniería civil Perú obras infraestructura -España"
+    - "construcción Perú Reglamento Nacional de Edificaciones RNE -España"
+    - "BIM construcción infraestructura Perú -España"
+    - "obras públicas licitaciones Perú OSCE OECE Contraloría"
+    - "puentes carreteras megaproyectos MTC Perú"
+    - "concreto estructural sismorresistente Perú ingeniería civil"
+    - "supervisión residencia de obra Perú construcción"
+  language: "es-419"
+  country: "PE"
+  max_age_days: 21
+  fallback_topics:
+    - "3 errores críticos en adicionales de obra pública en Perú que frenan valorizaciones"
+    - "Cómo la metodología BIM reduce sobrecostos y retrabajos en edificaciones peruanas"
+    - "Diferencia real entre concreto f'c 210 y 280 en columnas sismorresistentes"
+    - "Qué exige hoy la norma técnica peruana E.030 para diseño sismorresistente"
+    - "Claves para evitar penalidades por retraso injustificado en obras públicas"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  target_duration_min_sec: 40
+  target_duration_max_sec: 55
+  # Voces femeninas naturales en Edge TTS:
+  # - "es-CO-SalomeNeural" (muy cálida, fluida y expresiva — recomendada)
+  # - "es-MX-DaliaNeural"  (natural, clara y dinámica)
+  # - "es-PE-CamilaNeural" (acento peruano)
+  voice: "es-CO-SalomeNeural"
+  voice_rate: "+6%"
+  voice_pitch: "+1Hz"
+  subtitle_font: "Arial"
+  subtitle_font_size: 72
+  background_music_volume: 0.10
+  transition_duration_sec: 0.35
+  enable_ken_burns: true
+  enable_progress_bar: true
+
+tiktok:
+  default_hashtags:
+    - "#IngenieriaCivil"
+    - "#ConstruccionPeru"
+    - "#ObrasPublicas"
+    - "#IngenierosCiviles"
+    - "#LAEC"
+  disable_duet: false
+  disable_comment: false
+  disable_stitch: false
+
+whatsapp_activation:
+  poll_days: [0, 3]
+  group_label: "Plantel Profesional Técnico (LAEC)"
+  default_tiktok_profile_url: "https://www.tiktok.com/@laec.construccion"

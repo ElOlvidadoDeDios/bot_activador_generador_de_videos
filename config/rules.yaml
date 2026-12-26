@@ -1,0 +1,95 @@
+# =============================================================================
+# Matriz de Reglas de Negocio — LAEC (Comunidad Plantel Profesional Técnico)
+# Edita este archivo y ejecuta `laec evaluate` para recalcular decisiones
+# sin volver a consultar SUNEDU.
+# =============================================================================
+
+community:
+  target_keyword: "plantel"
+  # Si es true, también intenta recuperar DNI dejado por error en la columna
+  # de reclutadores cuando el postulante marcó perfil "Otro" y pidió Plantel.
+  allow_fallback_dni_column: false
+
+validation:
+  # Umbral mínimo de similitud de nombre (0-100) usando token_set_ratio (rapidfuzz)
+  name_match_min_score: 80.0
+  # Si el puntaje está entre review_score y min_score, pasa a OBSERVADO (no RECHAZADO)
+  name_match_review_score: 60.0
+
+  # Grados aceptados en los registros devueltos por SUNEDU (normalizados sin tildes)
+  # Opciones típicas: "TITULO", "TITULO PROFESIONAL", "INGENIERO", "ARQUITECTO", "BACHILLER"
+  # Cambia `accept_bachelor` a true si deciden admitir Bachilleres en Plantel.
+  accept_bachelor: false
+  accepted_degree_keywords:
+    - "titulo profesional"
+    - "titulo de"
+    - "ingeniero"
+    - "ingeniera"
+    - "licenciado"
+    - "licenciada"
+    - "arquitecto"
+    - "arquitecta"
+  bachelor_degree_keywords:
+    - "bachiller"
+
+  # Lista blanca de carreras / especialidades permitidas (coincidencia normalizada sin tildes).
+  # Según reunión del 20/12: base civil, ambiental y sanitaria; puedes habilitar/deshabilitar
+  # carreras comentando o descomentando líneas.
+  allowed_career_keywords:
+    - "ingenieria civil"
+    - "ingeniero civil"
+    - "ingeniera civil"
+    - "ingenieria ambiental"
+    - "ingeniero ambiental"
+    - "ingeniera ambiental"
+    - "ingenieria sanitaria"
+    - "ingeniero sanitario"
+    - "ingeniera sanitaria"
+    # --- Descomentar si Efraín confirma ampliación de especialidades ---
+    # - "arquitectura"
+    # - "arquitecto"
+    # - "ingenieria mecanica"
+    # - "ingenieria electrica"
+    # - "ingenieria electromecanica"
+    # - "ingenieria mecanica electrica"
+    # - "ingenieria industrial"
+    # - "ingenieria geologica"
+    # - "ingenieria agricola"
+    # - "ingenieria de higiene y seguridad"
+
+  # Palabras clave que identifican pruebas internas del equipo en el formulario
+  test_noise_tokens:
+    - "test"
+    - "prueba"
+    - "asas"
+    - "aaaa"
+    - "sss"
+    - "x"
+    - "a"
+
+whatsapp_groups:
+  # El motor asignará al primer grupo activo con cupo disponible.
+  # El link real se lee desde `.env` mediante `invite_link_env`.
+  - code: "plantel_2"
+    display_name: "Plantel Profesional Técnico 2"
+    invite_link_env: "LAEC_WA_PLANTEL_2_LINK"
+    initial_members: 400
+    max_capacity: 950
+    active: true
+  - code: "plantel_3"
+    display_name: "Plantel Profesional Técnico 3"
+    invite_link_env: "LAEC_WA_PLANTEL_3_LINK"
+    initial_members: 0
+    max_capacity: 950
+    active: true
+
+notifications:
+  send_on_approved: true
+  send_on_observed: true
+  # En false evita escribir a postulantes históricos sin DNI (ramificación del formulario)
+  send_on_observed_without_dni: false
+  send_on_rejected: false
+  subjects:
+    approved: "¡Bienvenido(a) a Plantel Profesional Técnico — Comunidad de la Construcción AI!"
+    observed: "Revisión pendiente de tu solicitud — Plantel Profesional Técnico (LAEC)"
+    rejected: "Actualización sobre tu solicitud — Comunidad de la Construcción AI"

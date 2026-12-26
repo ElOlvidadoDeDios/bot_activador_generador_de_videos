@@ -1,0 +1,45 @@
+# Python & entornos virtuales
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secretos y credenciales (NUNCA subir a Git)
+.env
+.env.*
+!.env.example
+credentials/
+*.json
+!config/**/*.json
+
+# Datos personales (PII), bases locales, hojas de cálculo y salidas
+data/
+logs/
+output/
+backups/
+assets/clips/*.mp4
+assets/clips/*.mov
+assets/clips/*.webm
+assets/*.mp3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.xlsx
+*.xls
+*.csv
+
+# IDEs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

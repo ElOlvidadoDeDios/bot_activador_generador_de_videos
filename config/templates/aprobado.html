@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Solicitud Aprobada - LAEC</title>
+</head>
+<body style="font-family: Arial, Helvetica, sans-serif; color: #222; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <h2 style="color: #1b4332;">¡Tu solicitud fue aprobada!</h2>
+
+  <p>Hola <strong>{{ full_name }}</strong>,</p>
+
+  <p>
+    Hemos validado correctamente tu perfil profesional en el Registro Nacional de Grados y Títulos de SUNEDU
+    y te damos la bienvenida a la comunidad <strong>{{ group_name }}</strong> de la
+    <strong>Comunidad de la Construcción AI (LAEC)</strong>.
+  </p>
+
+  <p style="margin: 24px 0;">
+    <a href="{{ group_invite_link }}"
+       style="background-color: #2d6a4f; color: #ffffff; padding: 12px 22px; text-decoration: none; border-radius: 6px; font-weight: bold;">
+      Solicitar ingreso a {{ group_name }}
+    </a>
+  </p>
+
+  <p><strong>Importante para agilizar tu ingreso:</strong></p>
+  <ul>
+    <li>Toca el enlace usando el mismo número de WhatsApp registrado en el formulario (<strong>{{ phone_e164 }}</strong>).</li>
+    <li>Tu solicitud quedará en cola de aprobación y el equipo administrador la aceptará a la brevedad.</li>
+    <li>Este enlace es personal; por favor no lo reenvíes a terceros.</li>
+  </ul>
+
+  <p style="font-size: 13px; color: #555; margin-top: 28px;">
+    Comunidad de la Construcción AI — LAEC<br>
+    Si tienes algún inconveniente, escríbenos a {{ appeal_contact_email }}.
+  </p>
+</body>
+</html>
