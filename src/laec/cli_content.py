@@ -13,6 +13,7 @@ from laec.adapters.notifications.mailer import GmailSmtpAdapter
 from laec.adapters.storage.content_repository import ContentRepository
 from laec.adapters.storage.db import create_db_engine, create_session_factory
 from laec.config import Settings
+from laec.content.tiktok_auth import run_desktop_oauth_flow, upsert_env_values
 from laec.content.tts_subtitles import (
     RECOMMENDED_EDGE_VOICES,
     EdgeTtsSynthesizer,
@@ -213,6 +214,51 @@ def run_daily(
     console.print("[bold green]Ciclo diario LAEC completado[/bold green]")
     for k, v in result.items():
         console.print(f"  [cyan]{k}:[/cyan] {v}")
+
+
+@content_app.command("tiktok-auth")
+def tiktok_auth(
+    port: Annotated[
+        int, typer.Option("--port", help="Puerto local del Redirect URI (por defecto 8765).")
+    ] = 8765,
+    env_file: Annotated[
+        Path, typer.Option("--env-file", help="Archivo .env donde guardar los tokens.")
+    ] = Path(".env"),
+    set_mode: Annotated[
+        str,
+        typer.Option("--set-mode", help="Modo TikTok a dejar activo: inbox o direct."),
+    ] = "inbox",
+) -> None:
+    """Autoriza tu cuenta de TikTok (Desktop OAuth2 + PKCE) y guarda tokens en `.env`."""
+    settings = Settings()
+    if not settings.tiktok_client_key.strip() or not settings.tiktok_client_secret.strip():
+        console.print(
+            "[red]Faltan credenciales:[/red] Primero pega `LAEC_TIKTOK_CLIENT_KEY` y "
+            "`LAEC_TIKTOK_CLIENT_SECRET` (de tu Sandbox o Production) en `.env`."
+        )
+        raise typer.Exit(code=1)
+
+    bundle = run_desktop_oauth_flow(
+        client_key=settings.tiktok_client_key,
+        client_secret=settings.tiktok_client_secret,
+        port=port,
+    )
+    upsert_env_values(
+        env_file,
+        {
+            "LAEC_TIKTOK_ACCESS_TOKEN": bundle.access_token,
+            "LAEC_TIKTOK_REFRESH_TOKEN": bundle.refresh_token,
+            "LAEC_TIKTOK_MODE": set_mode,
+        },
+    )
+    console.print(
+        f"[green]Tokens guardados correctamente en {env_file}![/green] "
+        f"(scopes={bundle.scope or 'ok'}, modo={set_mode})."
+    )
+    console.print(
+        "Ya puedes probar subir tu último video con: "
+        "[bold]laec content publish-tiktok[/bold]"
+    )
 
 
 @content_app.command("preview-voices")

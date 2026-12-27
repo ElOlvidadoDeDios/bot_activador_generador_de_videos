@@ -11,6 +11,12 @@ from laec.adapters.storage.db import create_db_engine, create_session_factory
 from laec.config import ContentConfig, RadarConfig, Settings, VideoConfig
 from laec.content.models import ContentJobStatus, TopicCandidate
 from laec.content.script_generator import ScriptGenerator, build_offline_script
+from laec.content.tiktok_auth import (
+    build_authorize_url,
+    exchange_code_for_tokens,
+    generate_pkce_pair,
+    upsert_env_values,
+)
 from laec.content.tiktok_publisher import TikTokPublisher
 from laec.content.topic_radar import TopicRadar, make_topic_hash
 from laec.content.tts_subtitles import SilentTestSynthesizer
@@ -216,3 +222,58 @@ def test_content_pipeline_renders_real_vertical_mp4_end_to_end(tmp_path: Path) -
     assert job is not None
     assert job.status == ContentJobStatus.ACTIVATED_WA.value
     engine.dispose()
+
+
+def test_tiktok_desktop_pkce_auth_and_env_upsert(tmp_path: Path) -> None:
+    verifier, challenge = generate_pkce_pair()
+    assert 43 <= len(verifier) <= 128
+    assert len(challenge) == 64  # SHA-256 hex requerido por TikTok Desktop
+
+    url = build_authorize_url(
+        client_key="ck_test",
+        redirect_uri="http://127.0.0.1:8765/callback",
+        state="st_123",
+        code_challenge=challenge,
+    )
+    assert "code_challenge_method=S256" in url
+    assert "video.upload" in url
+
+    sess = _FakeHttpSession(
+        post_responses=[
+            _FakeHttpResponse(
+                200,
+                payload={
+                    "access_token": "act_demo",
+                    "refresh_token": "rft_demo",
+                    "open_id": "oid_1",
+                    "scope": "user.info.basic,video.upload,video.publish",
+                    "expires_in": 86400,
+                },
+            )
+        ]
+    )
+    bundle = exchange_code_for_tokens(
+        client_key="ck_test",
+        client_secret="cs_test",
+        code="auth_code",
+        redirect_uri="http://127.0.0.1:8765/callback",
+        code_verifier=verifier,
+        session=sess,  # type: ignore[arg-type]
+    )
+    assert bundle.access_token == "act_demo"
+    assert bundle.refresh_token == "rft_demo"
+    assert sess.post_calls[0]["data"]["code_verifier"] == verifier
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("# comment\nLAEC_TIKTOK_MODE=local\n", encoding="utf-8")
+    upsert_env_values(
+        env_file,
+        {
+            "LAEC_TIKTOK_MODE": "inbox",
+            "LAEC_TIKTOK_ACCESS_TOKEN": "act_demo",
+        },
+    )
+    content = env_file.read_text(encoding="utf-8")
+    assert "LAEC_TIKTOK_MODE=inbox" in content
+    assert "LAEC_TIKTOK_ACCESS_TOKEN=act_demo" in content
+    assert "# comment" in content
